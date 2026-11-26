@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Jogo da Forca em HTML, CSS e JavaScript puro — projeto de Front-End, ADS UNAMA.">
+  <title>Jogo da Forca | Murilo Ryan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Estrutura da página: tela inicial, tela do jogo e janelas (modais) -->
+  <div class="fundo" aria-hidden="true"></div>
+
+  <button id="btn-som" class="btn-icone btn-som" type="button" aria-label="Ligar ou desligar os sons" title="Sons">🔊</button>
+
+  <main class="app">
+
+    <!-- ================= TELA INICIAL ================= -->
+    <section id="tela-inicio" class="tela ativa" aria-labelledby="titulo-jogo">
+      <header class="hero">
+        <span class="selo">🎮 Projeto Front-End</span>
+        <h1 id="titulo-jogo">JOGO DA <span>FORCA</span></h1>
+        <p>Descubra a palavra secreta escolhendo uma letra por vez. Cada erro desenha uma parte da forca — acerte antes que o boneco seja completado!</p>
+      </header>
+
+      <div class="grade-inicio">
+        <div class="coluna">
+          <article class="cartao">
+            <h2>📚 Categoria</h2>
+            <div id="seletor-categorias" class="chips" role="radiogroup" aria-label="Categoria"></div>
+          </article>
+
+          <article class="cartao">
+            <h2>⚡ Dificuldade</h2>
+            <div id="seletor-nivel" class="niveis" role="radiogroup" aria-label="Dificuldade"></div>
+          </article>
+
+          <div class="acoes">
+            <button id="btn-iniciar" class="btn btn-primario" type="button">▶ INICIAR JOGO</button>
+            <button id="btn-regras" class="btn btn-secundario" type="button">📖 REGRAS DO JOGO</button>
+            <button id="btn-estatisticas" class="btn btn-secundario" type="button">📊 ESTATÍSTICAS</button>
+            <button id="btn-zerar" class="btn btn-perigo" type="button">🗑 ZERAR PLACAR</button>
+          </div>
+        </div>
+
+        <aside class="cartao identificacao" aria-label="Identificação acadêmica">
+          <h2>🎓 Identificação acadêmica</h2>
+          <dl>
+            <div><dt>Disciplina</dt><dd>Front-End</dd></div>
+            <div><dt>Projeto</dt><dd>Jogo da Forca</dd></div>
+            <div><dt>Aluno</dt><dd>Murilo Ryan da Cruz Strympl</dd></div>
+            <div><dt>Matrícula</dt><dd>04209097</dd></div>
+            <div><dt>Curso</dt><dd>Análise e Desenvolvimento de Sistemas (ADS)</dd></div>
+            <div><dt>Instituição</dt><dd>UNAMA</dd></div>
+            <div>
+              <dt><label for="campo-professor">Professor</label></dt>
+              <dd><input id="campo-professor" class="campo" type="text" maxlength="60" placeholder="Digite o nome do professor" autocomplete="off"></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TELA DO JOGO ================= -->
+    <section id="tela-jogo" class="tela" aria-label="Partida em andamento">
+      <div class="barra-topo">
+        <button id="btn-menu" class="btn btn-secundario btn-pequeno" type="button">← Menu</button>
+        <div class="info-tags">
+          <span class="tag" id="info-categoria">—</span>
+          <span class="tag" id="info-nivel">—</span>
+        </div>
+      </div>
+
+      <div class="grade-jogo">
+        <article class="cartao palco">
+          <svg id="forca" viewBox="0 0 200 240" role="img" aria-label="Desenho da forca">
+            <g class="parte" data-passo="1"><line x1="20" y1="225" x2="120" y2="225"/></g>
+            <g class="parte" data-passo="2"><line x1="45" y1="225" x2="45" y2="20"/></g>
+            <g class="parte" data-passo="3"><line x1="45" y1="20" x2="140" y2="20"/><line x1="45" y1="50" x2="75" y2="20"/></g>
+            <g class="parte" data-passo="4"><line x1="140" y1="20" x2="140" y2="55"/></g>
+            <g class="parte" data-passo="5"><circle cx="140" cy="72" r="17"/></g>
+            <g class="parte" data-passo="6"><line x1="140" y1="89" x2="140" y2="150"/></g>
+            <g class="parte" data-passo="7"><line x1="140" y1="102" x2="115" y2="128"/></g>
+            <g class="parte" data-passo="8"><line x1="140" y1="102" x2="165" y2="128"/></g>
+            <g class="parte" data-passo="9"><line x1="140" y1="150" x2="118" y2="188"/></g>
+            <g class="parte" data-passo="10"><line x1="140" y1="150" x2="162" y2="188"/></g>
+          </svg>
+
+          <div class="placar-mini">
+            <div><span>Pontos</span><strong id="pontos-atuais">0</strong></div>
+            <div><span>Tentativas</span><strong id="tentativas">0</strong></div>
+            <div><span>Dicas</span><strong id="dicas-restantes">2</strong></div>
+          </div>
+        </article>
+
+        <div class="coluna">
+          <article class="cartao">
+            <div id="palavra" class="palavra" aria-live="polite"></div>
+            <p id="area-dica" class="area-dica" aria-live="polite">💡 Use uma dica se precisar de ajuda.</p>
+            <button id="btn-dica" class="btn btn-dica" type="button">💡 DICA (-15 pts)</button>
+          </article>
+
+          <article class="cartao letras-info">
+            <div><h3>✅ Letras corretas</h3><p id="letras-corretas" class="lista-letras certas">—</p></div>
+            <div><h3>❌ Letras erradas</h3><p id="letras-erradas" class="lista-letras erradas">—</p></div>
+          </article>
+
+          <article class="cartao">
+            <div id="teclado" class="teclado" role="group" aria-label="Teclado virtual"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer class="rodape">
+      Front-End · Murilo Ryan da Cruz Strympl · Mat. 04209097 · ADS · UNAMA
+    </footer>
+  </main>
+
+  <!-- ================= JANELAS (MODAIS) ================= -->
+  <dialog id="modal-regras" class="modal" aria-labelledby="titulo-regras">
+    <h2 id="titulo-regras">📖 REGRAS DO JOGO DA FORCA</h2>
+    <div class="modal-corpo regras">
+      <h3>Como iniciar</h3>
+      <p>Escolha uma categoria e uma dificuldade e clique em <b>INICIAR JOGO</b>. O sistema sorteia uma palavra secreta.</p>
+      <h3>Como escolher letras</h3>
+      <p>Cada traço representa uma letra. Clique no teclado virtual ou use o teclado do computador. Não é possível repetir letras.</p>
+      <h3>Tentativas</h3>
+      <p>Letras corretas aparecem em todas as posições. Cada letra errada consome uma tentativa e desenha uma parte da forca.</p>
+      <h3>Como vencer e perder</h3>
+      <p>Você vence ao descobrir a palavra. Você perde quando as tentativas acabam — nesse caso, a palavra correta é revelada.</p>
+      <h3>Dicas</h3>
+      <p>Cada partida tem <b>2 dicas</b>. Cada dica usada desconta 15 pontos e nunca revela a resposta diretamente.</p>
+      <h3>Pontuação</h3>
+      <p>Letra correta +10 · Vitória +50 · Erro −5 · Dica −15. Os ganhos são multiplicados pela dificuldade. A pontuação nunca fica negativa.</p>
+      <h3>Níveis</h3>
+      <ul id="regras-niveis"></ul>
+      <h3>Acentos</h3>
+      <p>Você não precisa digitar acentos nem cedilha: <b>A</b> vale para A, Á, Ã e Â; <b>C</b> vale para C e Ç; <b>E</b> vale para E, É e Ê — e assim por diante. A palavra aparece com sua escrita original.</p>
+    </div>
+    <div class="modal-acoes"><button class="btn btn-primario" data-fechar type="button">ENTENDI</button></div>
+  </dialog>
+
+  <dialog id="modal-estatisticas" class="modal" aria-labelledby="titulo-estatisticas">
+    <h2 id="titulo-estatisticas">📊 ESTATÍSTICAS</h2>
+    <div id="grade-estatisticas" class="grade-estatisticas modal-corpo"></div>
+    <div class="modal-acoes"><button class="btn btn-primario" data-fechar type="button">FECHAR</button></div>
+  </dialog>
+
+  <dialog id="modal-zerar" class="modal modal-pequeno" aria-labelledby="titulo-zerar">
+    <h2 id="titulo-zerar">🗑 Zerar placar?</h2>
+    <p class="modal-corpo">Vitórias, derrotas, recorde e sequências salvos serão apagados. Essa ação não pode ser desfeita.</p>
+    <div class="modal-acoes">
+      <button class="btn btn-secundario" data-fechar type="button">Cancelar</button>
+      <button id="btn-confirmar-zerar" class="btn btn-perigo" type="button">Sim, zerar</button>
+    </div>
+  </dialog>
+
+  <dialog id="modal-resultado" class="modal modal-pequeno" aria-labelledby="titulo-resultado">
+    <h2 id="titulo-resultado"></h2>
+    <div class="modal-corpo resultado">
+      <p id="resultado-texto"></p>
+      <div id="resultado-palavra" class="resultado-palavra"></div>
+      <p class="resultado-pontos">Pontuação da partida: <strong id="resultado-pontos">0</strong></p>
+      <p id="resultado-resumo" class="resultado-resumo"></p>
+    </div>
+    <div class="modal-acoes">
+      <button id="btn-novamente" class="btn btn-primario" type="button">🔁 JOGAR NOVAMENTE</button>
+      <button id="btn-resultado-menu" class="btn btn-secundario" type="button">Menu</button>
+    </div>
+  </dialog>
+
+  <!-- Toda a lógica do jogo fica em um único arquivo -->
+  <script src="script.js"></script>
+</body>
+</html>
